@@ -1,0 +1,73 @@
+import React from 'react';
+import { MoreHorizontal, AlertCircle, Trash2 } from 'lucide-react';
+import type { Task, Priority } from '../types';
+
+interface TaskCardProps {
+  task: Task;
+  onDelete?: (id: string) => void;
+  onEdit?: (task: Task) => void;
+}
+
+/**
+ * Component hiển thị thẻ Task đơn lẻ
+ * @param task - Thông tin task cần hiển thị
+ * @param onDelete - Hàm xử lý xóa task
+ * @param onEdit - Hàm xử lý sửa task
+ */
+const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) => {
+  const getPriorityColor = (priority: Priority) => {
+    switch (priority) {
+      case 'High': return 'text-red-500';
+      case 'Medium': return 'text-orange-500';
+      case 'Low': return 'text-blue-500';
+      default: return 'text-gray-500';
+    }
+  };
+
+  return (
+    <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 hover:border-jira-blue/50 hover:shadow-md hover:-translate-y-1 hover:z-10 cursor-pointer group transition-all duration-300 relative">
+      <div className="flex justify-between items-start mb-2 pr-6">
+        <h3 className="text-sm font-medium text-jira-dark leading-snug">
+          {task.title}
+        </h3>
+        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          {onEdit && (
+            <button 
+              onClick={(e) => { e.stopPropagation(); onEdit(task); }}
+              className="text-gray-400 hover:text-blue-500 p-1 hover:bg-blue-50 rounded transition-colors"
+              title="Edit task"
+            >
+              <MoreHorizontal size={14} />
+            </button>
+          )}
+          {onDelete && (
+            <button 
+              onClick={(e) => { e.stopPropagation(); onDelete(task.id); }}
+              className="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded transition-colors"
+              title="Delete task"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
+        </div>
+      </div>
+      
+      <div className="flex items-center justify-between mt-4">
+        <div className="flex items-center gap-1">
+          <AlertCircle size={14} className={getPriorityColor(task.priority)} />
+          <span className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">
+            {task.priority}
+          </span>
+        </div>
+        
+        {task.assignee && (
+          <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-600 border border-white">
+            {task.assignee.substring(0, 2).toUpperCase()}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default TaskCard;
