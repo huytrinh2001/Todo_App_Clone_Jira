@@ -96,10 +96,11 @@ const MyTasks: React.FC<MyTasksProps> = ({
   // Nhấp ra ngoài vùng tạo mới để hủy tạo tác vụ (Dành cho Mobile & Desktop)
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      const isOutsideTable = createTableRef.current && !createTableRef.current.contains(event.target as Node);
-      const isOutsideCard = createRef.current && !createRef.current.contains(event.target as Node);
+      // Chỉ hủy khi click ngoài CẢ HAI vùng nhập liệu (vì cả 2 đều tồn tại trong DOM đồng thời)
+      const isOutsideTable = !createTableRef.current || !createTableRef.current.contains(event.target as Node);
+      const isOutsideCard = !createRef.current || !createRef.current.contains(event.target as Node);
 
-      if (isOutsideTable || isOutsideCard) {
+      if (isOutsideTable && isOutsideCard) {
         setIsCreating(false);
         setNewTaskTitle('');
       }

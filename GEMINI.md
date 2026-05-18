@@ -133,3 +133,10 @@ Khởi tạo: 2026-05-16
                     - **Status**: Done = `dark:bg-emerald-950/45`, In Progress = `dark:bg-blue-950/45`, To Do = `dark:bg-slate-700/60` (sáng rõ trên nền tối).
                     - **Priority**: High = `dark:bg-red-950/45`, Medium = `dark:bg-amber-950/45`, Low = `dark:bg-blue-950/45`, Low/Default = `dark:bg-slate-700/60`.
 - **Kết quả**: Trang cài đặt hoạt động hoàn hảo, mượt mà. Toàn bộ Layout, Sidebar, Header, trang cài đặt, các cột Kanban, thẻ TaskCard, bảng danh sách My Tasks cùng các menu Dropdown đều chuyển đổi qua lại giữa chế độ sáng và chế độ tối ngay lập tức, đem lại trải nghiệm chuyên nghiệp, đồng bộ và đẳng cấp tuyệt đối. Nút bấm tương tác trong chế độ tối hiển thị cực kỳ nổi bật và dễ nhận biết.
+
+### Khắc phục Lỗi Tạo Mới Tác Vụ (Click-Outside Event Conflict)
+- **Tác vụ**: Sửa lỗi form tạo mới tác vụ bị tự động đóng mà không lưu khi người dùng dùng chuột click vào ô input hoặc nút bấm "Save" trong màn hình "My Tasks".
+- **Hành động**:
+    - **Phân tích nguyên nhân**: Ứng dụng render song song cả Desktop (Table) và Mobile (Cards) trong React DOM (chỉ ẩn bằng Tailwind CSS classes). Khi nhấp chuột vào ô input của Desktop, nó kích hoạt điều kiện đóng "click-outside" của Mobile (do nằm ngoài mobile wrapper) và ngược lại, gây ra xung đột khiến form biến mất ngay lập tức.
+    - **Điều chỉnh mã nguồn**: Sửa đổi logic `handleClickOutside` trong `MyTasks.tsx` để **chỉ thực hiện đóng form khi click chuột nằm ngoài CẢ HAI vùng nhập liệu** (Desktop table row và Mobile card).
+- **Kết quả**: Người dùng có thể click chuột vào ô input, gõ tên công việc thoải mái, và nhấn nút "Save" để lưu tác vụ thành công 100%. Dữ liệu được tạo mới hiển thị tức thì tại cả My Tasks và Kanban Board mà không có bất kỳ xung đột nào.
