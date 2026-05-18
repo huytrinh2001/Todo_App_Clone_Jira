@@ -40,3 +40,40 @@ Khởi tạo: 2026-05-16
     - **Tính năng Update**: Tích hợp menu dropdown cho phép đổi nhanh trạng thái (To Do, In Progress, Done) với màu sắc trực quan (đỏ, xanh dương, xanh lá).
     - **Tính năng Delete**: Thêm nút xóa (icon thùng rác) xuất hiện khi hover vào từng hàng.
 - **Kết quả**: Giao diện My Tasks hoạt động trơn tru với các thao tác CRUD nhanh chóng, phản hồi lập tức và thân thiện với người dùng (hủy tạo bằng click outside).
+
+### Tinh chỉnh UI Dropdown trong My Tasks
+- **Tác vụ**: Cải thiện trải nghiệm người dùng (UX) và giao diện (UI) cho menu chọn trạng thái (dropdown) trong bảng My Tasks.
+- **Hành động**:
+    - **Hiển thị trực quan**: Thêm icon mũi tên trỏ xuống bên cạnh trạng thái hiện tại để người dùng dễ dàng nhận biết chức năng dropdown.
+    - **Cải thiện CSS Dropdown Menu**: Cập nhật background của menu thành màu trắng, tạo sự tách biệt rõ ràng.
+    - **Hiệu ứng tương tác (Hover)**: Áp dụng hiệu ứng hover mượt mà cho các tùy chọn: background chuyển sang màu xanh, thêm viền xanh (blue border) và hiệu ứng thu nhỏ nhẹ (scale down) để tạo cảm giác bấm chân thực và cao cấp.
+- **Kết quả**: Giao diện Dropdown trở nên hiện đại, trực quan, tăng sự phản hồi và trải nghiệm cho người dùng theo đúng phong cách Jira.
+
+## [2026-05-18]
+### Thiết kế & Triển khai Workflow Liên kết (My Tasks <-> Board)
+- **Tác vụ**: Xây dựng cầu nối tương tác nâng cao giữa danh sách cá nhân (`My Tasks`) và Kanban Sprint (`Board`), tạo trải nghiệm liền mạch kiểu Jira.
+- **Hành động**:
+    1. **Nâng cấp Quản lý State tập trung (State Lifting)**:
+        - Đưa danh sách `tasks` lên component cha `App.tsx` để chia sẻ chung dữ liệu cho cả `KanbanBoard` và `MyTasks`.
+        - Loại bỏ việc gọi API lặp lại khi chuyển tab, giúp ứng dụng chuyển trang và hiển thị dữ liệu ngay lập tức (Instant Render), tối ưu hóa việc phân cột qua `useMemo` trong `KanbanBoard.tsx`.
+    2. **Triển khai Tính năng Định vị nhanh & Làm nổi bật (Quick Locate & Highlight)**:
+        - Thêm nút định vị (icon `LayoutGrid` / Board) ở cột hành động của từng dòng trong bảng `My Tasks`.
+        - Khi nhấp vào, ứng dụng sẽ chuyển ngay sang tab `Board` và làm nổi bật thẻ `TaskCard` tương ứng bằng viền xanh dương, bóng mờ lan tỏa (`shadow-lg`), phóng to nhẹ (`scale-[1.03]`) kèm hiệu ứng nhấp nháy (`animate-pulse`) trong 2.5 giây.
+    3. **Tích hợp Thanh Tiến độ Toàn cục (Global Progress Bar)**:
+        - Thiết kế một Widget tiến độ Sprint ở Header của ứng dụng, hiển thị tỷ lệ hoàn thành tác vụ (`Done` / `Total`) trực quan.
+        - Thanh tiến độ được đồng bộ hóa real-time tự động cập nhật ngay khi trạng thái thay đổi ở bất cứ tab nào.
+- **Kết quả**: Ứng dụng hoạt động trơn tru với hiệu năng cao, trải nghiệm chuyển tab mượt mà và trực quan hóa rõ ràng dòng công việc (Workflow) liên kết mật thiết giữa 2 chế độ hiển thị Board và List.
+
+### Thiết kế & Triển khai Responsive & Thân thiện Mobile (Mobile-first UX)
+- **Tác vụ**: Tinh chỉnh giao diện và mã nguồn để ứng dụng hoạt động mượt mà, trực quan trên các thiết bị di động và tablet, chuẩn hóa theo chuẩn trải nghiệm di động của Jira.
+- **Kế hoạch hành động**:
+    1. **Nâng cấp Navigation Sidebar thành Slide-out Drawer**:
+        - Trên desktop: Giữ Sidebar cố định rộng `w-64` để dễ thao tác.
+        - Trên mobile: Biến Sidebar thành dạng Drawer trượt mượt mà (`-translate-x-full` sang `translate-x-0`) đi kèm lớp phủ nền mờ (backdrop overlay) tối màu.
+        - Tích hợp nút Hamburger Menu trên Header và nút đóng (`X`) để điều khiển đóng/mở dễ dàng bằng cử chỉ chạm.
+    2. **Tái cấu trúc danh sách My Tasks trên Mobile**:
+        - Ẩn dạng bảng (table) cồng kềnh trên thiết bị có màn hình nhỏ (`hidden md:table`).
+        - Thay thế bằng hiển thị dạng danh sách thẻ (Card List) dọc trên mobile (`block md:hidden`). Mỗi thẻ tối ưu hóa không gian hiển thị tiêu đề, độ ưu tiên, trạng thái dropdown và các nút hành động (định vị, xóa) trực quan.
+    3. **Tối ưu hóa các nút bấm & tương tác chạm (Touch Targets)**:
+        - Mở rộng kích thước chạm của các nút, khoảng cách padding trong dropdown và input tạo mới để người dùng thao tác bằng ngón tay không bị bấm nhầm.
+

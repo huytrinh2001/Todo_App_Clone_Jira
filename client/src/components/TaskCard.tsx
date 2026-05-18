@@ -6,6 +6,7 @@ interface TaskCardProps {
   task: Task;
   onDelete?: (id: string) => void;
   onEdit?: (task: Task) => void;
+  isHighlighted?: boolean;
 }
 
 /**
@@ -13,8 +14,9 @@ interface TaskCardProps {
  * @param task - Thông tin task cần hiển thị
  * @param onDelete - Hàm xử lý xóa task
  * @param onEdit - Hàm xử lý sửa task
+ * @param isHighlighted - Đánh dấu làm nổi bật task (dùng cho workflow định vị)
  */
-const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) => {
+const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit, isHighlighted }) => {
   const getPriorityColor = (priority: Priority) => {
     switch (priority) {
       case 'High': return 'text-red-500';
@@ -25,7 +27,11 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) => {
   };
 
   return (
-    <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 hover:border-jira-blue/50 hover:shadow-md hover:-translate-y-1 hover:z-10 cursor-pointer group transition-all duration-300 relative">
+    <div className={`bg-white p-3 rounded-lg shadow-sm border hover:border-jira-blue/50 hover:shadow-md hover:-translate-y-1 hover:z-10 cursor-pointer group transition-all duration-300 relative ${
+      isHighlighted 
+        ? 'border-jira-blue shadow-[0_0_15px_rgba(0,82,204,0.6)] scale-[1.03] ring-2 ring-jira-blue/20 animate-pulse z-20' 
+        : 'border-gray-200'
+    }`}>
       <div className="flex justify-between items-start mb-2 pr-6">
         <h3 className="text-sm font-medium text-jira-dark leading-snug">
           {task.title}

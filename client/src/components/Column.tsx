@@ -8,6 +8,7 @@ interface ColumnProps {
   onAddTask?: (title: string, status: Status) => void;
   onDeleteTask?: (id: string) => void;
   onEditTask?: (task: Task) => void;
+  highlightedTaskId?: string | null;
 }
 
 /**
@@ -15,7 +16,13 @@ interface ColumnProps {
  * @param column - Dữ liệu cột
  * @param onAddTask - Hàm gọi khi thêm task mới
  */
-const Column: React.FC<ColumnProps> = ({ column, onAddTask, onDeleteTask, onEditTask }) => {
+const Column: React.FC<ColumnProps> = ({ 
+  column, 
+  onAddTask, 
+  onDeleteTask, 
+  onEditTask,
+  highlightedTaskId 
+}) => {
   const [isAdding, setIsAdding] = React.useState(false);
   const [newTaskTitle, setNewTaskTitle] = React.useState('');
 
@@ -54,6 +61,7 @@ const Column: React.FC<ColumnProps> = ({ column, onAddTask, onDeleteTask, onEdit
             task={task} 
             onDelete={onDeleteTask}
             onEdit={onEditTask}
+            isHighlighted={highlightedTaskId === task.id}
           />
         ))}
         

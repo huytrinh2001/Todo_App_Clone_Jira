@@ -1,13 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Trash2, Plus, X, ChevronDown } from 'lucide-react';
+import { Trash2, Plus, X, ChevronDown, LayoutGrid } from 'lucide-react';
 import type { Task, Status } from '../types';
 
-const API_URL = 'http://localhost:5000/api/tasks';
+interface MyTasksProps {
+  tasks: Task[];
+  onAddTask: (title: string, status: Status) => void;
+  onDeleteTask: (id: string) => void;
+  onUpdateStatus: (id: string, status: Status) => void;
+  onLocateTask: (id: string) => void;
+}
 
-const StatusDropdown = ({ task, onUpdate }: { task: Task; onUpdate: (task: Task, status: Status) => void }) => {
+/**
+ * Component Dropdown chọn trạng thái (To Do, In Progress, Done)
+ * Hỗ trợ tự động đóng khi bấm ra ngoài và hiệu ứng hover/click mượt mà
+ */
+const StatusDropdown = ({ 
+  task, 
+  onUpdate 
+}: { 
+  task: Task; 
+  onUpdate: (task: Task, status: Status) => void 
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Đóng dropdown menu khi nhấp ra ngoài vùng chọn
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -26,7 +43,7 @@ const StatusDropdown = ({ task, onUpdate }: { task: Task; onUpdate: (task: Task,
     <div className="relative inline-block w-full max-w-[130px]" ref={dropdownRef}>
       <button
         onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
-        className={`w-full text-xs font-semibold rounded-md px-3 py-1.5 pr-8 border bg-white focus:outline-none cursor-pointer transition-all duration-300 hover:bg-blue-50 hover:border-jira-blue hover:text-jira-blue hover:scale-95 shadow-sm text-left ${
+        className={`w-full text-xs font-semibold rounded-md px-3 py-2 pr-8 border bg-white focus:outline-none cursor-pointer transition-all duration-300 hover:bg-blue-50 hover:border-jira-blue hover:text-jira-blue hover:scale-95 shadow-sm text-left ${
           task.status === 'Done' ? 'text-green-700 border-green-200' :
           task.status === 'In Progress' ? 'text-blue-700 border-blue-200' :
           'text-gray-700 border-gray-200'
@@ -46,7 +63,7 @@ const StatusDropdown = ({ task, onUpdate }: { task: Task; onUpdate: (task: Task,
                 onUpdate(task, status);
                 setIsOpen(false);
               }}
-              className="w-full text-left px-3 py-2 text-xs font-medium text-gray-700 hover:bg-blue-50 hover:text-jira-blue transition-colors duration-200"
+              className="w-full text-left px-3 py-2.5 text-xs font-medium text-gray-700 hover:bg-blue-50 hover:text-jira-blue transition-colors duration-200"
             >
               {status.toUpperCase()}
             </button>
@@ -58,34 +75,28 @@ const StatusDropdown = ({ task, onUpdate }: { task: Task; onUpdate: (task: Task,
 };
 
 /**
- * Component hiển thị danh sách tất cả các tác vụ dưới dạng bảng
- * Hỗ trợ các thao tác CRUD và đổi trạng thái nhanh
+ * Component hiển thị danh sách tất cả các tác vụ
+ * Hỗ trợ giao diện kép: Bảng (Table) trên Desktop và Thẻ (Card List) trên Mobile
  */
-const MyTasks: React.FC = () => {
-  const [tasks, setTasks] = useState<Task[]>([]);
+const MyTasks: React.FC<MyTasksProps> = ({
+  tasks,
+  onAddTask,
+  onDeleteTask,
+  onUpdateStatus,
+  onLocateTask,
+}) => {
   const [isCreating, setIsCreating] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
-  const createRef = useRef<HTMLTableCellElement>(null);
+  const createRef = useRef<HTMLDivElement>(null);
+  const createTableRef = useRef<HTMLTableCellElement>(null);
 
-  // Fetch tasks từ API
-  const fetchTasks = async () => {
-    try {
-      const response = await fetch(API_URL);
-      const data: Task[] = await response.json();
-      setTasks(data);
-    } catch (error) {
-      console.error('Error fetching tasks:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchTasks();
-  }, []);
-
-  // Xử lý khi click ra ngoài vùng tạo mới tác vụ
+  // Nhấp ra ngoài vùng tạo mới để hủy tạo tác vụ (Dành cho Mobile & Desktop)
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (createRef.current && !createRef.current.contains(event.target as Node)) {
+      const isOutsideTable = createTableRef.current && !createTableRef.current.contains(event.target as Node);
+      const isOutsideCard = createRef.current && !createRef.current.contains(event.target as Node);
+
+      if (isOutsideTable || isOutsideCard) {
         setIsCreating(false);
         setNewTaskTitle('');
       }
@@ -100,146 +111,214 @@ const MyTasks: React.FC = () => {
     };
   }, [isCreating]);
 
-  // Tạo mới tác vụ
-  const handleCreateTask = async () => {
+  // Xác nhận tạo mới tác vụ
+  const handleCreateTask = () => {
     if (!newTaskTitle.trim()) {
       setIsCreating(false);
       return;
     }
-
-    try {
-      const newTask = { title: newTaskTitle, status: 'To Do', priority: 'Medium' };
-      await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newTask),
-      });
-      setNewTaskTitle('');
-      setIsCreating(false);
-      fetchTasks();
-    } catch (error) {
-      console.error('Error adding task:', error);
-    }
-  };
-
-  // Cập nhật trạng thái tác vụ qua dropdown
-  const handleUpdateStatus = async (task: Task, newStatus: Status) => {
-    try {
-      await fetch(`${API_URL}/${task.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      fetchTasks();
-    } catch (error) {
-      console.error('Error updating task status:', error);
-    }
-  };
-
-  // Xóa tác vụ
-  const handleDeleteTask = async (id: string) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa tác vụ này?')) return;
-    try {
-      await fetch(`${API_URL}/${id}`, {
-        method: 'DELETE',
-      });
-      fetchTasks();
-    } catch (error) {
-      console.error('Error deleting task:', error);
-    }
+    onAddTask(newTaskTitle.trim(), 'To Do');
+    setNewTaskTitle('');
+    setIsCreating(false);
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-      <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-        <h3 className="font-semibold text-lg text-jira-dark">My Tasks List</h3>
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      {/* Header Panel */}
+      <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
+        <h3 className="font-bold text-lg text-jira-dark tracking-wide">My Tasks List</h3>
         <button
           onClick={() => setIsCreating(true)}
-          className="flex items-center gap-2 bg-jira-blue text-white px-3 py-1.5 rounded-md hover:brightness-110 hover:shadow-md transition-all duration-300 text-sm font-medium"
+          className="flex items-center gap-2 bg-jira-blue text-white px-4 py-2 rounded-lg hover:brightness-110 hover:shadow-md transition-all duration-300 text-sm font-semibold shadow-sm"
         >
           <Plus size={16} /> Create Task
         </button>
       </div>
 
-      <div className="overflow-x-auto min-h-[400px]">
-        <table className="w-full text-left border-collapse min-w-[600px]">
-          <thead>
-            <tr className="bg-gray-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider text-left">
-              <th className="p-4 font-medium w-1/2">Task Name</th>
-              <th className="p-4 font-medium w-40 text-center">Status</th>
-              <th className="p-4 font-medium w-32 text-center">Priority</th>
-              <th className="p-4 font-medium text-right w-20">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isCreating && (
-              <tr className="border-b border-gray-200 bg-blue-50/30">
-                <td colSpan={4} className="p-3" ref={createRef}>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="text"
-                      autoFocus
-                      value={newTaskTitle}
-                      onChange={(e) => setNewTaskTitle(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleCreateTask()}
-                      placeholder="Nhập tên tác vụ mới và nhấn Enter..."
-                      className="flex-1 p-2 border border-blue-300 rounded-md focus:outline-none focus:ring-2 focus:ring-jira-blue/50 text-sm shadow-sm "
-                    />
-                    <button
-                      onClick={handleCreateTask}
-                      className="bg-jira-blue text-white px-4 py-2 rounded-md text-sm hover:brightness-110 hover:shadow-md transition-all duration-300 font-medium shadow-sm"
-                    >
-                      Save
-                    </button>
-                    <button
-                      onClick={() => { setIsCreating(false); setNewTaskTitle(''); }}
-                      className="text-gray-400 hover:text-gray-600 p-2 rounded hover:bg-gray-100 hover:brightness-90 transition-all duration-300"
-                    >
-                      <X size={20} />
-                    </button>
-                  </div>
-                </td>
+      <div className="min-h-[400px]">
+        
+        {/* ==================== 1. DESKTOP VIEW: SLICK TABLE ==================== */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr className="bg-gray-50/80 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                <th className="p-4 w-1/2">Task Name</th>
+                <th className="p-4 w-40 text-center">Status</th>
+                <th className="p-4 w-32 text-center">Priority</th>
+                <th className="p-4 text-right w-24">Actions</th>
               </tr>
-            )}
+            </thead>
+            <tbody>
+              {/* Form tạo mới inline trên Table */}
+              {isCreating && (
+                <tr className="border-b border-gray-200 bg-blue-50/20">
+                  <td colSpan={4} className="p-3" ref={createTableRef}>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={newTaskTitle}
+                        onChange={(e) => setNewTaskTitle(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleCreateTask()}
+                        placeholder="Nhập tên tác vụ mới và nhấn Enter..."
+                        className="flex-1 p-2 border border-blue-300 rounded-md focus:outline-none focus:ring-2 focus:ring-jira-blue/50 text-sm shadow-xs bg-white"
+                      />
+                      <button
+                        onClick={handleCreateTask}
+                        className="bg-jira-blue text-white px-4 py-2 rounded-md text-sm hover:brightness-110 hover:shadow-md transition-all duration-300 font-semibold shadow-xs"
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={() => { setIsCreating(false); setNewTaskTitle(''); }}
+                        className="text-gray-400 hover:text-gray-600 p-2 rounded hover:bg-gray-150 transition-colors"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )}
 
-            {tasks.length === 0 && !isCreating ? (
-              <tr>
-                <td colSpan={4} className="p-8 text-center text-gray-500 bg-gray-50/50">
-                  <div className="flex flex-col items-center gap-2">
-                    <p>Chưa có tác vụ nào.</p>
+              {tasks.length === 0 && !isCreating ? (
+                <tr>
+                  <td colSpan={4} className="p-12 text-center text-gray-500 bg-gray-50/20">
+                    <p className="font-medium text-sm">Chưa có tác vụ nào.</p>
                     <button
                       onClick={() => setIsCreating(true)}
-                      className="text-jira-blue hover:underline hover:brightness-110 transition-all duration-300 text-sm font-medium"
+                      className="text-jira-blue hover:underline mt-2 text-sm font-semibold transition-all duration-300 inline-block"
                     >
                       Tạo mới ngay
                     </button>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              tasks.map(task => (
-                <tr key={task.id} className="border-b border-gray-200 transition-all duration-300 ease-out cursor-pointer group hover:bg-blue-50 hover:shadow-md hover:-translate-y-[2px] relative z-0 hover:z-10">
-                  <td className="p-4 font-medium text-jira-dark text-sm transition-colors duration-300 group-hover:text-blue-600">{task.title}</td>
-                  <td className="p-4 text-center">
-                    <StatusDropdown task={task} onUpdate={handleUpdateStatus} />
                   </td>
-                  <td className="p-4 text-xs font-semibold uppercase text-gray-500 tracking-wider text-center">
+                </tr>
+              ) : (
+                tasks.map(task => (
+                  <tr key={task.id} className="border-b border-gray-200 transition-all duration-300 ease-out cursor-pointer group hover:bg-blue-50/40 relative z-0 hover:z-10">
+                    <td className="p-4 font-semibold text-jira-dark text-sm transition-colors duration-300 group-hover:text-blue-600">
+                      {task.title}
+                    </td>
+                    <td className="p-4 text-center">
+                      <StatusDropdown 
+                        task={task} 
+                        onUpdate={(t, status) => onUpdateStatus(t.id, status)} 
+                      />
+                    </td>
+                    <td className="p-4 text-xs font-bold uppercase text-gray-500 tracking-wider text-center">
+                      {task.priority}
+                    </td>
+                    <td className="p-4 text-right flex justify-end gap-1.5">
+                      <button
+                        onClick={() => onLocateTask(task.id)}
+                        className="text-gray-400 hover:text-jira-blue p-2 hover:bg-blue-50 rounded-lg transition-all duration-300 opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center justify-center"
+                        title="Định vị tác vụ trên Board"
+                      >
+                        <LayoutGrid size={16} />
+                      </button>
+                      <button
+                        onClick={() => onDeleteTask(task.id)}
+                        className="text-gray-400 hover:text-red-500 p-2 hover:bg-red-50 rounded-lg transition-all duration-300 opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center justify-center"
+                        title="Xóa tác vụ"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* ==================== 2. MOBILE VIEW: RESPONSIVE CARDS ==================== */}
+        <div className="md:hidden p-4 space-y-3 bg-gray-50/30">
+          {/* Form tạo mới inline trên Mobile */}
+          {isCreating && (
+            <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-200 shadow-sm" ref={createRef}>
+              <div className="flex flex-col gap-3">
+                <input
+                  type="text"
+                  autoFocus
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  placeholder="Tên tác vụ mới..."
+                  className="w-full p-2.5 border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-jira-blue/50 text-sm shadow-xs bg-white"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    onClick={() => { setIsCreating(false); setNewTaskTitle(''); }}
+                    className="text-gray-500 hover:bg-gray-100 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    onClick={handleCreateTask}
+                    className="bg-jira-blue text-white px-5 py-2 rounded-lg text-xs font-bold hover:brightness-110 shadow-xs transition-colors"
+                  >
+                    Lưu
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tasks.length === 0 && !isCreating ? (
+            <div className="p-8 text-center text-gray-500">
+              <p className="font-semibold text-sm">Chưa có tác vụ nào.</p>
+              <button
+                onClick={() => setIsCreating(true)}
+                className="text-jira-blue mt-2 text-sm font-bold transition-all duration-300 inline-block"
+              >
+                Tạo mới ngay
+              </button>
+            </div>
+          ) : (
+            tasks.map(task => (
+              <div 
+                key={task.id} 
+                className="p-4 bg-white rounded-xl border border-gray-150 shadow-xs transition-all duration-300 active:bg-gray-50"
+              >
+                {/* Title & Priority Badge */}
+                <div className="flex justify-between items-start gap-3 mb-3">
+                  <span className="font-semibold text-jira-dark text-sm leading-snug">
+                    {task.title}
+                  </span>
+                  <span className="shrink-0 text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 uppercase tracking-wider">
                     {task.priority}
-                  </td>
-                  <td className="p-4 text-right">
+                  </span>
+                </div>
+
+                {/* Status Dropdown & Touch Actions */}
+                <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                  <StatusDropdown 
+                    task={task} 
+                    onUpdate={(t, status) => onUpdateStatus(t.id, status)} 
+                  />
+                  
+                  <div className="flex items-center gap-1.5">
+                    {/* Nút định vị sang Board */}
                     <button
-                      onClick={() => handleDeleteTask(task.id)}
-                      className="text-gray-400 hover:text-red-500 p-1.5 hover:bg-red-50 hover:brightness-110 rounded transition-all duration-300 opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center justify-center"
-                      title="Delete task"
+                      onClick={() => onLocateTask(task.id)}
+                      className="text-gray-500 active:text-jira-blue p-2.5 active:bg-blue-50 rounded-xl transition-colors inline-flex items-center justify-center border border-gray-100"
+                      title="Định vị tác vụ"
+                    >
+                      <LayoutGrid size={16} />
+                    </button>
+                    {/* Nút xóa */}
+                    <button
+                      onClick={() => onDeleteTask(task.id)}
+                      className="text-gray-500 active:text-red-500 p-2.5 active:bg-red-50 rounded-xl transition-colors inline-flex items-center justify-center border border-gray-100"
+                      title="Xóa tác vụ"
                     >
                       <Trash2 size={16} />
                     </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
       </div>
     </div>
   );
