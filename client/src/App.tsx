@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Layout from './components/Layout';
 import KanbanBoard from './components/KanbanBoard';
 import MyTasks from './components/MyTasks';
-import type { Task, Status } from './types';
+import type { Task, Status, Priority } from './types';
 
 const API_URL = 'http://localhost:5000/api/tasks';
 
@@ -94,6 +94,20 @@ function App() {
     }
   };
 
+  // Cập nhật mức độ ưu tiên tác vụ (Priority)
+  const handleUpdatePriority = async (id: string, newPriority: Priority) => {
+    try {
+      await fetch(`${API_URL}/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority: newPriority }),
+      });
+      fetchTasks();
+    } catch (error) {
+      console.error('Lỗi khi cập nhật độ ưu tiên:', error);
+    }
+  };
+
   // Xử lý định vị nhanh task từ My Tasks sang Board
   const handleLocateTask = (id: string) => {
     setActiveTab('Board');
@@ -145,6 +159,7 @@ function App() {
           onAddTask={handleAddTask}
           onEditTask={handleEditTask}
           onDeleteTask={handleDeleteTask}
+          onUpdatePriority={handleUpdatePriority}
           highlightedTaskId={highlightedTaskId}
         />
       )}
@@ -154,6 +169,7 @@ function App() {
           onAddTask={handleAddTask}
           onDeleteTask={handleDeleteTask}
           onUpdateStatus={handleUpdateStatus}
+          onUpdatePriority={handleUpdatePriority}
           onLocateTask={handleLocateTask}
         />
       )}

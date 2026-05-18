@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import type { ColumnData, Task, Status } from '../types';
+import type { ColumnData, Task, Status, Priority } from '../types';
 import Column from './Column';
 
 interface KanbanBoardProps {
@@ -7,6 +7,7 @@ interface KanbanBoardProps {
   onAddTask: (title: string, status: Status) => void;
   onEditTask: (task: Task) => void;
   onDeleteTask: (id: string) => void;
+  onUpdatePriority: (id: string, priority: Priority) => void;
   highlightedTaskId: string | null;
 }
 
@@ -24,6 +25,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({
   onAddTask,
   onEditTask,
   onDeleteTask,
+  onUpdatePriority,
   highlightedTaskId,
 }) => {
   
@@ -45,6 +47,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({
           onAddTask={onAddTask}
           onDeleteTask={onDeleteTask}
           onEditTask={onEditTask}
+          onUpdatePriority={onUpdatePriority}
           highlightedTaskId={highlightedTaskId}
         />
       ))}

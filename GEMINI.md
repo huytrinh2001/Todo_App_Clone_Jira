@@ -77,3 +77,36 @@ Khởi tạo: 2026-05-16
     3. **Tối ưu hóa các nút bấm & tương tác chạm (Touch Targets)**:
         - Mở rộng kích thước chạm của các nút, khoảng cách padding trong dropdown và input tạo mới để người dùng thao tác bằng ngón tay không bị bấm nhầm.
 
+## [2026-05-18]
+### Triển khai Priority Dropdown & Đồng bộ hóa Độ ưu tiên (My Tasks <-> Board)
+- **Tác vụ**: Xây dựng tính năng chỉnh sửa độ ưu tiên tác vụ (Priority Dropdown) trực quan, đồng bộ hóa tức thì trên cả 2 chế độ hiển thị My Tasks và Kanban Board.
+- **Tư vấn Thiết kế UX**:
+    - Thay vì giới hạn chỉnh sửa, chúng ta triển khai chỉnh sửa ở **cả hai trang** nhưng với 2 biến thể khác nhau để tối ưu hóa không gian:
+        1. **Trong My Tasks**: Hiển thị dropdown đầy đủ (`full`) trong cột Priority của bảng máy tính để chọn nhanh.
+        2. **Trên Board**: Nhấp trực tiếp vào badge Priority (`minimal`) nhỏ nhắn trên mỗi thẻ `TaskCard` để mở ra dropdown lựa chọn nhanh. Vừa tiết kiệm không gian, vừa tránh click nhầm khi kéo thả, lại giữ cho Kanban Board cực kỳ tối giản.
+- **Hành động**:
+    1. **Tạo Component Tách biệt Reusable**:
+        - Viết mới component `PriorityDropdown.tsx` dùng chung, hỗ trợ 2 biến thể `full` và `minimal` kèm icon `AlertCircle` chuẩn Jira.
+        - Cấu hình màu sắc êm dịu (High: đỏ nhạt, Medium: cam nhạt, Low: xanh dương nhạt).
+    2. **Đồng bộ State Toàn cục & API**:
+        - Thêm handler `handleUpdatePriority` vào component cha `App.tsx` gọi endpoint `PATCH /api/tasks/:id` để lưu trữ lâu dài trong cơ sở dữ liệu.
+        - Cập nhật các component trung gian `KanbanBoard` và `Column` để truyền tải callback cập nhật.
+    3. **Tương thích Mobile**:
+        - Trên mobile cards của `MyTasks`, thay thế badge priority tĩnh bằng `PriorityDropdown` dạng `minimal` ngay cạnh tên tác vụ, giúp người dùng chạm để sửa đổi tức thì trên di động.
+- **Kết quả**: Hệ thống quản lý độ ưu tiên hoạt động hoàn hảo, mượt mà, phản hồi real-time và mang lại trải nghiệm chuẩn hóa của công cụ Jira cao cấp.
+
+### Tinh chỉnh UI/UX Priority Dropdown & Sửa lỗi hiển thị trên Board
+- **Tác vụ**: Đổi màu mức độ ưu tiên `Medium` để tăng độ tương phản và sửa lỗi menu dropdown của thẻ task cuối cùng bị che khuất bởi nút "Create issue" dưới cùng cột.
+- **Hành động**:
+    1. **Nâng cấp bảng màu Medium**: Thay màu cam sáng cũ bằng **màu vàng sậm (Golden Amber)** thông qua hệ màu `bg-amber-50`, `border-amber-300/80` và `text-amber-800` kèm icon `text-amber-600` để tăng tính trực quan, sang trọng và dễ đọc.
+    2. **Khắc phục triệt để lỗi che khuất & Cuộn scroll ngoài ý muốn (React Portal)**:
+        - Tái cấu trúc `PriorityDropdown.tsx` để render danh sách lựa chọn trực tiếp vào `document.body` thông qua **React Portal (`createPortal`)** thay vì render inline absolute.
+        - **Cơ chế hoạt động**:
+            *   Menu hoàn toàn độc lập khỏi cấu trúc DOM của cột Kanban hay bảng My Tasks, cho phép nó tự do float (chèn đè lên trên) bất kỳ đường biên cuộn (`overflow-y-auto`) hay nút bấm ở cận dưới.
+            *   Tọa độ được tính toán động thông qua `getBoundingClientRect()` của nút kích hoạt và tự động định vị khớp hoàn hảo theo pixel.
+            *   Tích hợp bộ lắng nghe sự kiện **Tự động đóng khi cuộn (Auto-close on scroll)** ở bất kỳ vùng chứa nào nhằm chống hiện tượng trôi vị trí (scroll desync).
+- **Kết quả**:
+    - Mức độ ưu tiên Medium hiển thị sắc nét, dễ nhìn và sang trọng.
+    - Menu dropdown hoạt động trơn tru 100%, không bị ảnh hưởng bởi bất kỳ cận trên hay cận dưới nào, hiển thị chồng lên tất cả các thành phần biên cuộn và hoàn toàn không sinh ra thanh cuộn phụ.
+
+

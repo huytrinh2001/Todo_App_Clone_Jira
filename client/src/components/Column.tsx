@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
-import type { ColumnData, Task, Status } from '../types';
+import type { ColumnData, Task, Status, Priority } from '../types';
 import TaskCard from './TaskCard';
 
 interface ColumnProps {
@@ -8,6 +8,7 @@ interface ColumnProps {
   onAddTask?: (title: string, status: Status) => void;
   onDeleteTask?: (id: string) => void;
   onEditTask?: (task: Task) => void;
+  onUpdatePriority?: (id: string, priority: Priority) => void;
   highlightedTaskId?: string | null;
 }
 
@@ -21,6 +22,7 @@ const Column: React.FC<ColumnProps> = ({
   onAddTask, 
   onDeleteTask, 
   onEditTask,
+  onUpdatePriority,
   highlightedTaskId 
 }) => {
   const [isAdding, setIsAdding] = React.useState(false);
@@ -55,13 +57,16 @@ const Column: React.FC<ColumnProps> = ({
 
       {/* Task List */}
       <div className="flex-1 flex flex-col gap-2 overflow-y-auto min-h-[50px] scrollbar-hide p-2 -m-2">
-        {column.tasks.map((task) => (
+        {column.tasks.map((task, index) => (
           <TaskCard 
             key={task.id} 
             task={task} 
             onDelete={onDeleteTask}
             onEdit={onEditTask}
+            onUpdatePriority={onUpdatePriority}
             isHighlighted={highlightedTaskId === task.id}
+            index={index}
+            totalTasks={column.tasks.length}
           />
         ))}
         

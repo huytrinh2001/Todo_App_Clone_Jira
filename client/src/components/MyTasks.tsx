@@ -1,18 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Trash2, Plus, X, ChevronDown, LayoutGrid } from 'lucide-react';
-import type { Task, Status } from '../types';
+import type { Task, Status, Priority } from '../types';
+import PriorityDropdown from './PriorityDropdown';
 
 interface MyTasksProps {
   tasks: Task[];
   onAddTask: (title: string, status: Status) => void;
   onDeleteTask: (id: string) => void;
   onUpdateStatus: (id: string, status: Status) => void;
+  onUpdatePriority: (id: string, priority: Priority) => void;
   onLocateTask: (id: string) => void;
 }
 
 /**
  * Component Dropdown chọn trạng thái (To Do, In Progress, Done)
- * Hỗ trợ tự động đóng khi bấm ra ngoài và hiệu ứng hover/click mượt mà
  */
 const StatusDropdown = ({ 
   task, 
@@ -24,7 +25,6 @@ const StatusDropdown = ({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Đóng dropdown menu khi nhấp ra ngoài vùng chọn
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -83,6 +83,7 @@ const MyTasks: React.FC<MyTasksProps> = ({
   onAddTask,
   onDeleteTask,
   onUpdateStatus,
+  onUpdatePriority,
   onLocateTask,
 }) => {
   const [isCreating, setIsCreating] = useState(false);
@@ -144,7 +145,7 @@ const MyTasks: React.FC<MyTasksProps> = ({
               <tr className="bg-gray-50/80 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                 <th className="p-4 w-1/2">Task Name</th>
                 <th className="p-4 w-40 text-center">Status</th>
-                <th className="p-4 w-32 text-center">Priority</th>
+                <th className="p-4 w-40 text-center">Priority</th>
                 <th className="p-4 text-right w-24">Actions</th>
               </tr>
             </thead>
@@ -204,8 +205,13 @@ const MyTasks: React.FC<MyTasksProps> = ({
                         onUpdate={(t, status) => onUpdateStatus(t.id, status)} 
                       />
                     </td>
-                    <td className="p-4 text-xs font-bold uppercase text-gray-500 tracking-wider text-center">
-                      {task.priority}
+                    <td className="p-4 text-center">
+                      {/* PriorityDropdown đầy đủ cho Table Desktop */}
+                      <PriorityDropdown 
+                        task={task} 
+                        onUpdate={onUpdatePriority} 
+                        variant="full" 
+                      />
                     </td>
                     <td className="p-4 text-right flex justify-end gap-1.5">
                       <button
@@ -273,7 +279,7 @@ const MyTasks: React.FC<MyTasksProps> = ({
               </button>
             </div>
           ) : (
-            tasks.map(task => (
+            tasks.map((task, index) => (
               <div 
                 key={task.id} 
                 className="p-4 bg-white rounded-xl border border-gray-150 shadow-xs transition-all duration-300 active:bg-gray-50"
@@ -283,9 +289,14 @@ const MyTasks: React.FC<MyTasksProps> = ({
                   <span className="font-semibold text-jira-dark text-sm leading-snug">
                     {task.title}
                   </span>
-                  <span className="shrink-0 text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 uppercase tracking-wider">
-                    {task.priority}
-                  </span>
+                  {/* Nút bấm Priority nhỏ gọn tinh tế trên Mobile Card */}
+                  <PriorityDropdown 
+                    task={task} 
+                    onUpdate={onUpdatePriority} 
+                    variant="minimal" 
+                    index={index}
+                    totalTasks={tasks.length}
+                  />
                 </div>
 
                 {/* Status Dropdown & Touch Actions */}
