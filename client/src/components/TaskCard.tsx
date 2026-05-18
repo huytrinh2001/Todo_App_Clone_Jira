@@ -42,20 +42,20 @@ const TaskCard: React.FC<TaskCardProps> = ({
   };
 
   return (
-    <div className={`bg-white p-3 rounded-lg shadow-sm border hover:border-jira-blue/50 hover:shadow-md hover:-translate-y-1 hover:z-10 cursor-pointer group transition-all duration-300 relative ${
+    <div className={`bg-white dark:bg-slate-800 p-3 rounded-lg shadow-sm border hover:border-jira-blue/50 hover:shadow-md hover:-translate-y-1 hover:z-10 cursor-pointer group transition-all duration-300 relative ${
       isHighlighted 
-        ? 'border-jira-blue shadow-[0_0_15px_rgba(0,82,204,0.6)] scale-[1.03] ring-2 ring-jira-blue/20 animate-pulse z-20' 
-        : 'border-gray-200'
+        ? 'border-jira-blue dark:border-blue-500 shadow-[0_0_15px_rgba(0,82,204,0.6)] dark:shadow-[0_0_15px_rgba(37,99,235,0.4)] scale-[1.03] ring-2 ring-jira-blue/20 dark:ring-blue-500/20 animate-pulse z-20' 
+        : 'border-gray-200 dark:border-slate-700/80'
     }`}>
       <div className="flex justify-between items-start mb-2 pr-6">
-        <h3 className="text-sm font-medium text-jira-dark leading-snug">
+        <h3 className="text-sm font-medium text-jira-dark dark:text-slate-100 leading-snug">
           {task.title}
         </h3>
         <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           {onEdit && (
             <button 
               onClick={(e) => { e.stopPropagation(); onEdit(task); }}
-              className="text-gray-400 hover:text-blue-500 p-1 hover:bg-blue-50 rounded transition-colors"
+              className="text-gray-400 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 p-1 hover:bg-blue-50 dark:hover:bg-slate-700 rounded transition-colors"
               title="Edit task"
             >
               <MoreHorizontal size={14} />
@@ -64,7 +64,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
           {onDelete && (
             <button 
               onClick={(e) => { e.stopPropagation(); onDelete(task.id); }}
-              className="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded transition-colors"
+              className="text-gray-400 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 p-1 hover:bg-red-50 dark:hover:bg-slate-700 rounded transition-colors"
               title="Delete task"
             >
               <Trash2 size={14} />
@@ -93,7 +93,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
         )}
         
         {task.assignee && (
-          <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-600 border border-white shrink-0">
+          <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-950/60 flex items-center justify-center text-[10px] font-bold text-blue-600 dark:text-blue-400 border border-white dark:border-slate-800 shrink-0">
             {task.assignee.substring(0, 2).toUpperCase()}
           </div>
         )}

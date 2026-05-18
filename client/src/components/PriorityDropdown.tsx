@@ -48,23 +48,23 @@ const PriorityDropdown: React.FC<PriorityDropdownProps> = ({
     switch (p) {
       case 'High':
         return {
-          bg: 'bg-red-50 hover:bg-red-100/70 border-red-200 text-red-700',
-          dot: 'text-red-500',
+          bg: 'bg-red-50 dark:bg-red-950/45 hover:bg-red-100/70 dark:hover:bg-red-900/40 border-red-200 dark:border-red-800/80 text-red-700 dark:text-red-400',
+          dot: 'text-red-500 dark:text-red-400',
         };
       case 'Medium':
         return {
-          bg: 'bg-amber-50 hover:bg-amber-100/70 border-amber-300/80 text-amber-800',
-          dot: 'text-amber-600',
+          bg: 'bg-amber-50 dark:bg-amber-950/45 hover:bg-amber-100/70 dark:hover:bg-amber-900/40 border-amber-300/80 dark:border-amber-800/80 text-amber-800 dark:text-amber-400',
+          dot: 'text-amber-600 dark:text-amber-400',
         };
       case 'Low':
         return {
-          bg: 'bg-blue-50 hover:bg-blue-100/70 border-blue-200 text-blue-700',
-          dot: 'text-blue-500',
+          bg: 'bg-blue-50 dark:bg-blue-950/45 hover:bg-blue-100/70 dark:hover:bg-blue-900/40 border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-400',
+          dot: 'text-blue-500 dark:text-blue-400',
         };
       default:
         return {
-          bg: 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700',
-          dot: 'text-gray-500',
+          bg: 'bg-gray-50 dark:bg-slate-700/60 hover:bg-gray-100 dark:hover:bg-slate-700 border-gray-200 dark:border-slate-600/80 text-gray-700 dark:text-slate-200',
+          dot: 'text-gray-500 dark:text-slate-400',
         };
     }
   };
@@ -103,7 +103,7 @@ const PriorityDropdown: React.FC<PriorityDropdownProps> = ({
           e.stopPropagation(); 
           setIsOpen(!isOpen); 
         }}
-        className={`flex items-center gap-1.5 justify-between text-xs font-semibold rounded-md border bg-white focus:outline-none cursor-pointer transition-all duration-300 hover:scale-95 shadow-xs ${
+        className={`flex items-center gap-1.5 justify-between text-xs font-semibold rounded-md border focus:outline-none cursor-pointer transition-all duration-300 hover:scale-95 shadow-xs ${
           variant === 'full' 
             ? `w-full px-3 py-1.5 ${currentStyle.bg}` 
             : `px-2 py-1 ${currentStyle.bg} text-[10px]`
@@ -120,7 +120,7 @@ const PriorityDropdown: React.FC<PriorityDropdownProps> = ({
 
       {/* Menu lựa chọn mức độ ưu tiên */}
       {isOpen && (
-        <div className={`absolute z-50 w-36 bg-white border border-gray-200 rounded-md shadow-lg overflow-hidden right-0 md:left-0 ${
+        <div className={`absolute z-50 w-36 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-md shadow-lg overflow-hidden right-0 md:left-0 ${
           direction === 'up' ? 'bottom-full mb-1' : 'top-full mt-1'
         }`}>
           {priorities.map(priority => {
@@ -133,7 +133,7 @@ const PriorityDropdown: React.FC<PriorityDropdownProps> = ({
                   onUpdate(task.id, priority);
                   setIsOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-2 border-b border-gray-50/55 last:border-0 transition-colors duration-150"
+                className="w-full text-left px-3 py-2 text-xs font-semibold text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700/50 flex items-center gap-2 border-b border-gray-50/55 dark:border-slate-700/50 last:border-0 transition-colors duration-150 cursor-pointer"
               >
                 <AlertCircle size={13} className={style.dot} />
                 <span className={style.dot}>{priority}</span>

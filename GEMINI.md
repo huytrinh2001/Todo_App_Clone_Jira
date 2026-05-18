@@ -110,3 +110,26 @@ Khởi tạo: 2026-05-16
     - Menu dropdown hoạt động trơn tru 100%, không bị ảnh hưởng bởi bất kỳ cận trên hay cận dưới nào, hiển thị chồng lên tất cả các thành phần biên cuộn và hoàn toàn không sinh ra thanh cuộn phụ.
 
 
+## [2026-05-18]
+### Thiết kế & Triển khai Trang Cài đặt (Settings) & Chế độ tối (Dark Mode)
+- **Tác vụ**: Xây dựng trang Cài đặt hoàn chỉnh và tích hợp tính năng bật/tắt chế độ tối (Dark Mode) đồng bộ trên toàn ứng dụng.
+- **Hành động**:
+    1. **Tạo mới Component Settings**:
+        - Viết mới component `Settings.tsx` (<120 dòng, sạch sẽ, tối giản).
+        - Thiết kế một công tắc bật/tắt (Toggle Switch) cao cấp kèm theo hiệu ứng trượt, đổ bóng và icon `Sun`/`Moon` xoay nhẹ khi click.
+        - Tích hợp thêm các tùy chọn giả định cao cấp khác (Màu sắc thương hiệu, Tự động đồng bộ, Âm thanh thông báo).
+    2. **Kích hoạt Dark Mode trong Tailwind CSS v4**:
+        - Cập nhật `client/src/index.css` để thêm directive `@variant dark (&:where(.dark, .dark *))` kích hoạt tính năng dark mode theo lớp (class-based dark mode).
+        - Thiết lập ghi đè scrollbar tối màu (`.dark ::-webkit-scrollbar-track` và `::-webkit-scrollbar-thumb`) để tạo cảm giác đồng bộ tuyệt đối.
+    3. **Quản lý trạng thái và Đồng bộ hóa toàn cục**:
+        - Đưa state `isDarkMode` vào component gốc `App.tsx` và liên kết với `localStorage` giúp ghi nhớ lựa chọn của người dùng ngay cả khi tải lại trang.
+        - Cập nhật `Layout.tsx` và `App.tsx` với các utility class `dark:` để tự động đổi màu nền, màu chữ và màu viền mượt mà (transition).
+        - **Thiết kế đồng bộ hóa Dark Mode cho Board và My Tasks**:
+            *   **Kanban Board**: Thêm `dark:bg-slate-900/50` và viền tối `dark:border-slate-800/40` cho các cột (`Column.tsx`). Thẻ task (`TaskCard.tsx`) chuyển màu nền sang `dark:bg-slate-800` với viền `dark:border-slate-700/80` và tiêu đề trắng sáng `dark:text-slate-100`.
+            *   **My Tasks**: Cập nhật container bảng chính thành `dark:bg-[#1e293b]` và viền `dark:border-slate-800`. Thanh tiêu đề bảng chuyển sang `dark:bg-slate-900/50`. Các hàng trong bảng và thẻ Mobile Card đều được bổ sung các class dark mode (`dark:bg-slate-850`, `dark:hover:bg-blue-950/10`) giúp toàn bộ dữ liệu hiển thị vô cùng sắc nét, có chiều sâu trên nền tối.
+            *   **Tinh chỉnh Dropdown (Status & Priority)**:
+                *   **Màu nền Menu**: Chuyển màu nền menu popup của `PriorityDropdown` từ màu trắng sang xám tối `dark:bg-slate-800` với viền `dark:border-slate-700` đồng bộ hoàn toàn.
+                *   **Nút nhấn clickable**: Sửa đổi nút trigger bấm của cả `StatusDropdown` và `PriorityDropdown` trong Dark Mode thành **tông màu sáng/nổi bật hơn** để tạo sự tách biệt trực quan cao cấp, báo hiệu rõ ràng cho người dùng đó là các nút có thể nhấp được:
+                    - **Status**: Done = `dark:bg-emerald-950/45`, In Progress = `dark:bg-blue-950/45`, To Do = `dark:bg-slate-700/60` (sáng rõ trên nền tối).
+                    - **Priority**: High = `dark:bg-red-950/45`, Medium = `dark:bg-amber-950/45`, Low = `dark:bg-blue-950/45`, Low/Default = `dark:bg-slate-700/60`.
+- **Kết quả**: Trang cài đặt hoạt động hoàn hảo, mượt mà. Toàn bộ Layout, Sidebar, Header, trang cài đặt, các cột Kanban, thẻ TaskCard, bảng danh sách My Tasks cùng các menu Dropdown đều chuyển đổi qua lại giữa chế độ sáng và chế độ tối ngay lập tức, đem lại trải nghiệm chuyên nghiệp, đồng bộ và đẳng cấp tuyệt đối. Nút bấm tương tác trong chế độ tối hiển thị cực kỳ nổi bật và dễ nhận biết.
